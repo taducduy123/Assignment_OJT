@@ -1,43 +1,38 @@
 MOD = 998244353
 
-def count_reachable(p):
-    memo = {}
-    return F(p, 0, len(p) - 1, memo) % MOD
-
-
-def F(p, l, r, memo):
-    if l > r:
+def count_reachable(arr, l, r):
+    # base case
+    if l >= r:
         return 1
-    if l == r:
-        return 1
-    key = (l, r)
-    if key in memo:
-        return memo[key]
 
-    # tìm vị trí m của phần tử nhỏ nhất trên p[l..r]
-    m = l
-    for i in range(l + 1, r + 1):
-        if p[i] < p[m]:
-            m = i
+    # find index of minimum element
+    min_index = l
+    for i in range(l, r + 1):
+        if arr[i] < arr[min_index]:
+            min_index = i
 
-    # sum_{x=l..m} F(l, x-1)
-    left_sum = 0
-    for x in range(l, m + 1):
-        left_sum = (left_sum + F(p, l, x - 1, memo)) % MOD
+    # divide: two independent parts
+    left = count_reachable(arr, l, min_index - 1)
+    right = count_reachable(arr, min_index + 1, r)
 
-    # sum_{y=m..r} F(y+1, r)
-    right_sum = 0
-    for y in range(m, r + 1):
-        right_sum = (right_sum + F(p, y + 1, r, memo)) % MOD
-
-    memo[key] = (left_sum * right_sum) % MOD
-    return memo[key]
+    # combine: multiply ways of left and right parts
+    # multiply by 2 to represent two possible processing orders
+    total = (left * right * 2) % MOD
+    return total
 
 
-# Usage
-p1 = [2, 1]
-p2 = [2, 4, 1, 3]
-p3 = [10, 2, 6, 3, 4]
-print(f"The number of reachable array (modulo {MOD}) of {p1} is: {count_reachable(p1)}")
-print(f"The number of reachable array (modulo {MOD}) of {p2} is: {count_reachable(p2)}")
-print(f"The number of reachable array (modulo {MOD}) of {p3} is: {count_reachable(p3)}")
+# ---- main ----
+t = int(input())
+for _ in range(t):
+    n = int(input())
+    arr = list(map(int, input().split()))
+    print(count_reachable(arr, 0, n - 1) % MOD)
+
+
+# # Usage
+# p1 = [2, 1]
+# p2 = [2, 4, 1, 3]
+# p3 = [10, 2, 6, 3, 4]
+# print(f"The number of reachable array (modulo {MOD}) of {p1} is: {count_reachable(p1, 0, len(p1) - 1)}")
+# print(f"The number of reachable array (modulo {MOD}) of {p2} is: {count_reachable(p2, 0, len(p2) - 1)}")
+# print(f"The number of reachable array (modulo {MOD}) of {p3} is: {count_reachable(p3, 0, len(p3) - 1)}")
